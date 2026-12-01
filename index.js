@@ -10,6 +10,7 @@ const {
   useMultiFileAuthState,
   DisconnectReason,
   Browsers,
+  fetchLatestBaileysVersion,
 } = require("@whiskeysockets/baileys");
 
 // =============================================================
@@ -344,7 +345,12 @@ async function sendToWhatsAppGroup(messageText) {
   const { state, saveCreds } =
     await useMultiFileAuthState("auth_info");
 
+  // Use the current WhatsApp Web version; a stale one gets a 405 rejection.
+  const { version } = await fetchLatestBaileysVersion();
+  console.log(`Using WhatsApp Web version ${version.join(".")}`);
+
   const sock = makeWASocket({
+    version,
     auth: state,
     printQRInTerminal: false,
     browser: Browsers.ubuntu("Chrome"),
